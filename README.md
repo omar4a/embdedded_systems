@@ -1,6 +1,6 @@
 # Smart Home IoT Controller (TM4C123 · ARM Cortex-M4)
 
-Bare-metal firmware for a TI **TM4C123GH6PM** that controls a mains lamp and plug through relays and monitors room temperature with an over-heat buzzer alarm. It also reports the door state from a magnetic reed switch. Everything is driven from a **Python desktop GUI over UART**.
+Bare-metal firmware for a TI **TM4C123GH6PM** that controls a mains lamp and plug through relays, monitors room temperature with an over-heat buzzer alarm, and reports the door state from a magnetic reed switch. Everything is driven from a **Python desktop GUI over UART**.
 
 ![prototype](Pictures/prototype.jpeg)
 
@@ -10,8 +10,9 @@ The PC GUI (`gui.py`, Tkinter + pyserial) sends one-byte commands over **UART0 a
 | Command | Mode | Hardware |
 |---|---|---|
 | `T` | Temperature monitor: stream °C back to the GUI, buzzer above threshold | LM35 → ADC0, buzzer |
-| `L` / `C` / `E` | Lamp control (toggle / on / off) + door status | Relay via BJT driver, MC-38 reed switch on PA4 |
-| `P` / `A` / `B` | Plug control (toggle / on / off) | Relay via BJT driver |
+| `L`, then `C` / `E` | Lamp, app on / off. The app signal is **XOR-ed with a physical wall switch** (PA4), so either one toggles the lamp, like a two-way staircase switch | Relay via BJT driver on PA2 |
+| `P`, then `A` / `B` | Plug on / off | Relay via BJT driver on PC5 |
+| `D` | Door monitor | MC-38 magnetic reed switch on PB3 |
 
 While in a mode, the firmware polls the UART RX FIFO without blocking, so a new command switches modes immediately.
 
